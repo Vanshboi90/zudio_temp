@@ -278,8 +278,18 @@ export default async function AdminOverviewPage() {
                           </span>
                         )}
                       </td>
-                      <td className="py-3.5 px-4 text-slate-400">
-                        {v.deviceType} • {v.os} / {v.browser}
+                      <td className="py-3.5 px-4 text-slate-300">
+                        <div className="font-medium text-white">
+                          {v.deviceModel || v.deviceType}
+                        </div>
+                        <div className="text-[11px] text-slate-500">
+                          {v.os} • {v.browser}
+                        </div>
+                        {v.ipAddress && (
+                          <div className="text-[10px] text-slate-400 font-mono mt-0.5">
+                            {v.ipAddress} {v.approximateRegion ? `(${v.approximateRegion})` : ""}
+                          </div>
+                        )}
                       </td>
                       <td className="py-3.5 px-4 font-semibold text-white">{v.sessionCount}</td>
                       <td className="py-3.5 px-4 font-semibold text-purple-300">

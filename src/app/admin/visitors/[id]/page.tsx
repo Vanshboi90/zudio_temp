@@ -16,8 +16,9 @@ import {
   CheckCircle2,
   Calendar,
   Monitor,
+  AlertTriangle,
+  Globe,
 } from "lucide-react";
-
 
 interface VisitorDetailPageProps {
   params: Promise<{ id: string }>;
@@ -69,6 +70,17 @@ export default async function VisitorDetailPage({ params }: VisitorDetailPagePro
     notFound();
   }
 
+  // Check if invitation was forwarded to other devices
+  let sharedVisitorsCount = 0;
+  if (visitor.invitationId) {
+    sharedVisitorsCount = await prisma.visitor.count({
+      where: {
+        invitationId: visitor.invitationId,
+        id: { not: visitor.id },
+      },
+    });
+  }
+
   const audioFiles = await prisma.audioFile.findMany({
     orderBy: { displayOrder: "asc" },
   });
@@ -100,6 +112,20 @@ export default async function VisitorDetailPage({ params }: VisitorDetailPagePro
   const totalListeningSeconds = visitor.intervals.reduce((acc, i) => acc + i.durationSeconds, 0);
   const latestSession = visitor.sessions[0];
 
+  const pageOpenEvent = visitor.events.find((e) => e.eventType === "page_open");
+  let openMeta: {
+    screenResolution?: string;
+    timezone?: string;
+    gpuRenderer?: string;
+  } = {};
+  if (pageOpenEvent?.metadata) {
+    try {
+      openMeta = JSON.parse(pageOpenEvent.metadata);
+    } catch {
+      // Ignore
+    }
+  }
+
   return (
     <div className="space-y-8">
       {/* Header */}
@@ -129,6 +155,17 @@ export default async function VisitorDetailPage({ params }: VisitorDetailPagePro
           </div>
         </div>
       </div>
+
+      {/* Forwarding / Multi-device Alert */}
+      {sharedVisitorsCount > 0 && (
+        <div className="p-4 rounded-xl bg-amber-950/40 border border-amber-800/60 text-amber-200 text-xs flex items-center gap-3">
+          <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0" />
+          <div>
+            <span className="font-bold">Forwarded Link Alert:</span> This personalized invitation link was opened by{" "}
+            <strong>{sharedVisitorsCount} other browser profile(s) / device(s)</strong>. This indicates the recipient forwarded or opened the link on multiple distinct devices.
+          </div>
+        </div>
+      )}
 
       {/* Profile Overview Details */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -164,15 +201,44 @@ export default async function VisitorDetailPage({ params }: VisitorDetailPagePro
         </div>
 
         <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800">
-          <span className="text-xs text-slate-500 block mb-1">Device & Client</span>
-          <div className="text-sm font-medium text-white">
-            {latestSession?.deviceType || "Desktop"} • {latestSession?.os || "OS"}
+          <span className="text-xs text-slate-500 block mb-1">Device & Location</span>
+          <div className="text-sm font-semibold text-white">
+            {latestSession?.deviceModel || latestSession?.deviceType || "Desktop"}
           </div>
-          <span className="text-xs text-slate-500 mt-1 block">
-            Browser: {latestSession?.browser || "Unknown"}
+          <span className="text-xs text-slate-400 mt-0.5 block">
+            {latestSession?.os} • {latestSession?.browser}
           </span>
+          {latestSession?.ipAddress && (
+            <span className="text-[11px] text-blue-400 font-mono mt-1 block">
+              IP: {latestSession.ipAddress} {latestSession.approximateRegion ? `(${latestSession.approximateRegion})` : ""}
+            </span>
+          )}
         </div>
       </div>
+
+      {/* Extra Hardware Fingerprint info */}
+      {(openMeta.screenResolution || openMeta.timezone || openMeta.gpuRenderer) && (
+        <div className="p-4 rounded-xl bg-slate-900/50 border border-slate-800 text-xs text-slate-400 flex flex-wrap gap-4">
+          {openMeta.screenResolution && (
+            <div>
+              <span className="text-slate-500">Screen Resolution: </span>
+              <span className="text-slate-300 font-mono">{String(openMeta.screenResolution)}</span>
+            </div>
+          )}
+          {openMeta.timezone && (
+            <div>
+              <span className="text-slate-500">Timezone: </span>
+              <span className="text-slate-300">{String(openMeta.timezone)}</span>
+            </div>
+          )}
+          {openMeta.gpuRenderer && (
+            <div>
+              <span className="text-slate-500">GPU Hardware: </span>
+              <span className="text-slate-300 font-mono">{String(openMeta.gpuRenderer)}</span>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Engagement per Audio File */}
       <div className="space-y-4">

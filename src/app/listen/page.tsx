@@ -15,12 +15,16 @@ export default async function ListenPage({ searchParams }: ListenPageProps) {
   const userAgent = headerList.get("user-agent") || undefined;
   const headerVisitorId = headerList.get("x-visitor-id") || undefined;
   const headerSessionId = headerList.get("x-session-id") || undefined;
+  const ipAddress = headerList.get("x-client-ip") || undefined;
+  const approximateRegion = headerList.get("x-client-region") || undefined;
 
   const session = await getOrCreateVisitorSession(
     invite,
     userAgent,
     headerVisitorId,
-    headerSessionId
+    headerSessionId,
+    ipAddress,
+    approximateRegion
   );
 
   let recipientLabel: string | undefined;

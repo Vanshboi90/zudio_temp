@@ -217,7 +217,17 @@ export function AdminManageClient({ initialInvitations }: AdminManageClientProps
                           day: "numeric",
                         })}
                       </td>
-                      <td className="py-3 px-4 font-mono text-purple-300">{inv.visitorsCount}</td>
+                      <td className="py-3 px-4">
+                        {inv.visitorsCount > 1 ? (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-400 bg-amber-950/60 px-2 py-0.5 rounded border border-amber-800/40" title="This link was opened by multiple distinct devices">
+                            ⚠️ Forwarded ({inv.visitorsCount} devices)
+                          </span>
+                        ) : inv.visitorsCount === 1 ? (
+                          <span className="font-mono text-purple-300">1 device</span>
+                        ) : (
+                          <span className="text-slate-500 font-mono">0 visits</span>
+                        )}
+                      </td>
                       <td className="py-3 px-4">
                         {inv.revokedAt ? (
                           <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-red-400 bg-red-950/60 px-2 py-0.5 rounded border border-red-800/40">

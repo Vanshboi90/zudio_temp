@@ -241,6 +241,9 @@ export interface VisitorAnalyticsSummary {
   browser?: string;
   os?: string;
   deviceType?: string;
+  deviceModel?: string;
+  ipAddress?: string;
+  approximateRegion?: string;
   totalListeningTimeSeconds: number;
   recordingsEngaged: number;
   recordingsFullyCovered: number;
@@ -301,6 +304,9 @@ export async function getVisitorSummaryList(): Promise<VisitorAnalyticsSummary[]
       browser: latestSession?.browser ?? undefined,
       os: latestSession?.os ?? undefined,
       deviceType: latestSession?.deviceType ?? undefined,
+      deviceModel: latestSession?.deviceModel ?? undefined,
+      ipAddress: latestSession?.ipAddress ?? undefined,
+      approximateRegion: latestSession?.approximateRegion ?? undefined,
       totalListeningTimeSeconds,
       recordingsEngaged: engagedAudioIds.size,
       recordingsFullyCovered: fullyCoveredCount,

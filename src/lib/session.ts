@@ -52,7 +52,10 @@ export async function getOrCreateVisitorSession(
   inviteToken?: string,
   userAgent?: string,
   headerVisitorId?: string,
-  headerSessionId?: string
+  headerSessionId?: string,
+  ipAddress?: string,
+  approximateRegion?: string,
+  deviceModel?: string
 ): Promise<SessionContext> {
   const cookieStore = await cookies();
   let visitorId = headerVisitorId || cookieStore.get(COOKIE_VISITOR)?.value;
@@ -128,6 +131,9 @@ export async function getOrCreateVisitorSession(
         data: {
           lastActivityAt: now,
           ...(invitationId ? { invitationId } : {}),
+          ...(ipAddress ? { ipAddress } : {}),
+          ...(approximateRegion ? { approximateRegion } : {}),
+          ...(deviceModel ? { deviceModel } : {}),
         },
       });
     }
@@ -156,11 +162,25 @@ export async function getOrCreateVisitorSession(
     let deviceType = "Desktop";
     if (/Mobi|Android|iPhone|iPad/i.test(ua)) deviceType = "Mobile";
 
+    // Extract device model if present in User-Agent (e.g. Android models like "SM-G998B", "Pixel 7")
+    let parsedModel = deviceModel;
+    if (!parsedModel && ua.includes("Android")) {
+      const match = ua.match(/Android[^;]+;\s*([^;)]+)\)/);
+      if (match && match[1]) {
+        parsedModel = match[1].trim();
+      }
+    } else if (!parsedModel && (ua.includes("iPhone") || ua.includes("iPad"))) {
+      parsedModel = ua.includes("iPad") ? "Apple iPad" : "Apple iPhone";
+    }
+
     await prisma.session.upsert({
       where: { id: sessionId },
       update: {
         lastActivityAt: now,
         ...(invitationId ? { invitationId } : {}),
+        ...(ipAddress ? { ipAddress } : {}),
+        ...(approximateRegion ? { approximateRegion } : {}),
+        ...(parsedModel ? { deviceModel: parsedModel } : {}),
       },
       create: {
         id: sessionId,
@@ -171,6 +191,9 @@ export async function getOrCreateVisitorSession(
         browser,
         os,
         deviceType,
+        deviceModel: parsedModel,
+        ipAddress,
+        approximateRegion,
       },
     });
   }

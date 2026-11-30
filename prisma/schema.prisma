@@ -43,6 +43,8 @@ model Session {
   browser           String?
   os                String?
   deviceType        String?
+  deviceModel       String?
+  ipAddress         String?
   approximateRegion String?
   events            PlaybackEvent[]
   intervals         PlaybackInterval[]

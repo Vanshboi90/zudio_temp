@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { AudioCatalogItem } from "@/lib/telemetry-types";
 import { useAudioTelemetry } from "@/hooks/useAudioTelemetry";
 import { AudioPlayer } from "./AudioPlayer";
-import { ShieldCheck, Info, Headphones, CheckCircle2 } from "lucide-react";
+import { ShieldCheck, Info, Headphones } from "lucide-react";
 
 interface ListenerPageClientProps {
   visitorId: string;
@@ -12,6 +12,21 @@ interface ListenerPageClientProps {
   isNewVisitor: boolean;
   recipientLabel?: string;
   recordings: AudioCatalogItem[];
+}
+
+function getGpuRenderer(): string | null {
+  try {
+    const canvas = document.createElement("canvas");
+    const gl =
+      canvas.getContext("webgl") ||
+      (canvas.getContext("experimental-webgl") as WebGLRenderingContext | null);
+    if (!gl) return null;
+    const debugInfo = gl.getExtension("WEBGL_debug_renderer_info");
+    if (!debugInfo) return null;
+    return gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL);
+  } catch {
+    return null;
+  }
 }
 
 export function ListenerPageClient({
@@ -22,7 +37,6 @@ export function ListenerPageClient({
   recordings,
 }: ListenerPageClientProps) {
   const [activeAudioId, setActiveAudioId] = useState<string | null>(null);
-  const [consentAcknowledged, setConsentAcknowledged] = useState<boolean>(true);
   const initialOpenedRef = useRef<boolean>(false);
 
   const {
@@ -33,17 +47,47 @@ export function ListenerPageClient({
     hasFirstPlayedRef,
   } = useAudioTelemetry({ visitorId, sessionId });
 
-  // Record page_open once on mount
+  // Record page_open once on mount with rich device detection
   useEffect(() => {
     if (!initialOpenedRef.current) {
       initialOpenedRef.current = true;
-      recordEvent("page_open", recordings[0]?.id || "system", {
-        metadata: {
-          referrer: document.referrer || "direct",
-          recipientLabel,
-          screenResolution: `${window.screen.width}x${window.screen.height}`,
-        },
-      });
+
+      const captureDeviceInfoAndReport = async () => {
+        let detectedModel: string | undefined;
+
+        // Try modern Client Hints API (supported on Chrome/Edge/Android)
+        try {
+          const navAny = navigator as unknown as {
+            userAgentData?: {
+              getHighEntropyValues?: (hints: string[]) => Promise<{ model?: string; platformVersion?: string }>;
+            };
+          };
+          if (navAny.userAgentData?.getHighEntropyValues) {
+            const hints = await navAny.userAgentData.getHighEntropyValues(["model", "platformVersion"]);
+            if (hints.model) detectedModel = hints.model;
+          }
+        } catch {
+          // Ignore
+        }
+
+        const gpu = getGpuRenderer();
+        const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const resolution = `${window.screen.width}x${window.screen.height} (@${window.devicePixelRatio || 1}x)`;
+
+        recordEvent("page_open", recordings[0]?.id || "system", {
+          metadata: {
+            referrer: document.referrer || "direct",
+            recipientLabel,
+            detectedModel,
+            gpuRenderer: gpu,
+            timezone,
+            language: navigator.language,
+            screenResolution: resolution,
+          },
+        });
+      };
+
+      captureDeviceInfoAndReport();
     }
   }, [recordEvent, recordings, recipientLabel]);
 

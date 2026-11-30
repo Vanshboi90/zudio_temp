@@ -18,8 +18,19 @@ export function middleware(request: NextRequest) {
     sessionId = `s_${crypto.randomUUID().replace(/-/g, "")}`;
   }
 
+  // Extract client IP (Vercel, Cloudflare, standard proxy)
+  const forwardedFor = request.headers.get("x-forwarded-for");
+  const rawIp = forwardedFor ? forwardedFor.split(",")[0].trim() : (request.headers.get("x-real-ip") || request.headers.get("cf-connecting-ip") || "");
+
+  // Extract geo location from Vercel or Cloudflare edge headers
+  const city = request.headers.get("x-vercel-ip-city") || request.headers.get("cf-ipcity") || "";
+  const country = request.headers.get("x-vercel-ip-country") || request.headers.get("cf-ipcountry") || "";
+  const region = [city, country].filter(Boolean).join(", ");
+
   requestHeaders.set("x-visitor-id", visitorId);
   requestHeaders.set("x-session-id", sessionId);
+  if (rawIp) requestHeaders.set("x-client-ip", rawIp);
+  if (region) requestHeaders.set("x-client-region", region);
 
   const response = NextResponse.next({
     request: {
