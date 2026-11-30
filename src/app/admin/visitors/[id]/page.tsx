@@ -18,6 +18,9 @@ import {
   Monitor,
   AlertTriangle,
   Globe,
+  BatteryCharging,
+  Wifi,
+  Cpu,
 } from "lucide-react";
 
 interface VisitorDetailPageProps {
@@ -117,7 +120,14 @@ export default async function VisitorDetailPage({ params }: VisitorDetailPagePro
     screenResolution?: string;
     timezone?: string;
     gpuRenderer?: string;
+    cpuCores?: string;
+    ramGb?: string;
+    touchPoints?: number;
+    language?: string;
+    battery?: { level?: number; charging?: boolean };
+    network?: { effectiveType?: string; downlink?: number; rtt?: number };
   } = {};
+
   if (pageOpenEvent?.metadata) {
     try {
       openMeta = JSON.parse(pageOpenEvent.metadata);
@@ -216,29 +226,69 @@ export default async function VisitorDetailPage({ params }: VisitorDetailPagePro
         </div>
       </div>
 
-      {/* Extra Hardware Fingerprint info */}
-      {(openMeta.screenResolution || openMeta.timezone || openMeta.gpuRenderer) && (
-        <div className="p-4 rounded-xl bg-slate-900/50 border border-slate-800 text-xs text-slate-400 flex flex-wrap gap-4">
-          {openMeta.screenResolution && (
-            <div>
-              <span className="text-slate-500">Screen Resolution: </span>
-              <span className="text-slate-300 font-mono">{String(openMeta.screenResolution)}</span>
-            </div>
-          )}
-          {openMeta.timezone && (
-            <div>
-              <span className="text-slate-500">Timezone: </span>
-              <span className="text-slate-300">{String(openMeta.timezone)}</span>
-            </div>
-          )}
-          {openMeta.gpuRenderer && (
-            <div>
-              <span className="text-slate-500">GPU Hardware: </span>
-              <span className="text-slate-300 font-mono">{String(openMeta.gpuRenderer)}</span>
-            </div>
-          )}
+      {/* Hardware & Network Diagnostics (Silent Fingerprint) */}
+      <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800 space-y-4">
+        <h2 className="text-sm font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+          <Cpu className="w-4 h-4 text-blue-400" />
+          <span>Device & Network Hardware Diagnostics (Silent Telemetry)</span>
+        </h2>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
+          <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
+            <span className="text-slate-500 block mb-0.5">Screen & PPI</span>
+            <span className="font-mono text-slate-200">
+              {openMeta.screenResolution || "N/A"}
+            </span>
+          </div>
+
+          <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
+            <span className="text-slate-500 block mb-0.5">CPU & Memory</span>
+            <span className="font-mono text-slate-200">
+              {openMeta.cpuCores || "N/A"} {openMeta.ramGb ? `• ${openMeta.ramGb} RAM` : ""}
+            </span>
+          </div>
+
+          <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
+            <span className="text-slate-500 block mb-0.5">Network Speed</span>
+            <span className="font-mono text-emerald-400 flex items-center gap-1">
+              <Wifi className="w-3 h-3 inline" />
+              {openMeta.network?.effectiveType ? openMeta.network.effectiveType.toUpperCase() : "Broadband/WiFi"}
+              {openMeta.network?.downlink ? ` (${openMeta.network.downlink}M)` : ""}
+            </span>
+          </div>
+
+          <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
+            <span className="text-slate-500 block mb-0.5">Battery Status</span>
+            <span className="font-mono text-amber-300 flex items-center gap-1">
+              <BatteryCharging className="w-3 h-3 inline" />
+              {openMeta.battery?.level !== undefined
+                ? `${openMeta.battery.level}% ${openMeta.battery.charging ? "(Charging)" : ""}`
+                : "Desktop/AC"}
+            </span>
+          </div>
+
+          <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
+            <span className="text-slate-500 block mb-0.5">Timezone</span>
+            <span className="text-slate-200 truncate block">
+              {openMeta.timezone || "N/A"}
+            </span>
+          </div>
+
+          <div className="p-3 rounded-xl bg-slate-950/60 border border-slate-800/80">
+            <span className="text-slate-500 block mb-0.5">Language</span>
+            <span className="text-slate-200 uppercase font-mono">
+              {openMeta.language || "N/A"}
+            </span>
+          </div>
         </div>
-      )}
+
+        {openMeta.gpuRenderer && (
+          <div className="text-[11px] text-slate-400 bg-slate-950/40 px-3 py-2 rounded-lg border border-slate-800/60 font-mono">
+            <span className="text-slate-500">GPU Hardware: </span>
+            {openMeta.gpuRenderer}
+          </div>
+        )}
+      </div>
 
       {/* Engagement per Audio File */}
       <div className="space-y-4">

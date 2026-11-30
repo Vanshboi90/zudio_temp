@@ -77,15 +77,18 @@ export async function POST(req: NextRequest) {
         },
       });
 
-      // Update detected device model if reported on page_open
+      // Update detected device model and store full silent fingerprint if reported on page_open
       if (ev.eventType === "page_open" && ev.metadata) {
         const meta = ev.metadata as Record<string, unknown>;
-        if (meta.detectedModel && typeof meta.detectedModel === "string") {
-          await prisma.session.update({
-            where: { id: ev.sessionId },
-            data: { deviceModel: meta.detectedModel },
-          });
-        }
+        await prisma.session.update({
+          where: { id: ev.sessionId },
+          data: {
+            ...(meta.detectedModel && typeof meta.detectedModel === "string"
+              ? { deviceModel: meta.detectedModel }
+              : {}),
+            metadata: JSON.stringify(meta),
+          },
+        });
       }
 
       // Playback Interval Generation

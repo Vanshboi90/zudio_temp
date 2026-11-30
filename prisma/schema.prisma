@@ -46,6 +46,7 @@ model Session {
   deviceModel       String?
   ipAddress         String?
   approximateRegion String?
+  metadata          String?
   events            PlaybackEvent[]
   intervals         PlaybackInterval[]
 

@@ -47,15 +47,15 @@ export function ListenerPageClient({
     hasFirstPlayedRef,
   } = useAudioTelemetry({ visitorId, sessionId });
 
-  // Record page_open once on mount with rich device detection
+  // Record page_open once on mount with all silent telemetry
   useEffect(() => {
     if (!initialOpenedRef.current) {
       initialOpenedRef.current = true;
 
-      const captureDeviceInfoAndReport = async () => {
+      const captureSilentFingerprint = async () => {
         let detectedModel: string | undefined;
 
-        // Try modern Client Hints API (supported on Chrome/Edge/Android)
+        // 1. Client Hints (High-entropy model on Chrome/Edge/Android)
         try {
           const navAny = navigator as unknown as {
             userAgentData?: {
@@ -70,9 +70,48 @@ export function ListenerPageClient({
           // Ignore
         }
 
+        // 2. Battery status (Silently available on Android Chrome)
+        let batteryInfo: { level?: number; charging?: boolean } | null = null;
+        try {
+          const navAny = navigator as unknown as {
+            getBattery?: () => Promise<{ level: number; charging: boolean }>;
+          };
+          if (navAny.getBattery) {
+            const b = await navAny.getBattery();
+            batteryInfo = {
+              level: Math.round(b.level * 100),
+              charging: b.charging,
+            };
+          }
+        } catch {
+          // Ignore
+        }
+
+        // 3. Network connection info
+        let networkInfo: { effectiveType?: string; downlink?: number; rtt?: number } | null = null;
+        try {
+          const navAny = navigator as unknown as {
+            connection?: { effectiveType?: string; downlink?: number; rtt?: number };
+          };
+          if (navAny.connection) {
+            networkInfo = {
+              effectiveType: navAny.connection.effectiveType,
+              downlink: navAny.connection.downlink,
+              rtt: navAny.connection.rtt,
+            };
+          }
+        } catch {
+          // Ignore
+        }
+
+        // 4. Hardware specs (RAM, Cores, GPU, Screen)
         const gpu = getGpuRenderer();
         const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
         const resolution = `${window.screen.width}x${window.screen.height} (@${window.devicePixelRatio || 1}x)`;
+        const cpuCores = navigator.hardwareConcurrency || null;
+        const navWithMem = navigator as unknown as { deviceMemory?: number };
+        const ramGb = navWithMem.deviceMemory || null;
+        const touchPoints = navigator.maxTouchPoints || 0;
 
         recordEvent("page_open", recordings[0]?.id || "system", {
           metadata: {
@@ -83,11 +122,16 @@ export function ListenerPageClient({
             timezone,
             language: navigator.language,
             screenResolution: resolution,
+            cpuCores: cpuCores ? `${cpuCores} cores` : null,
+            ramGb: ramGb ? `${ramGb} GB` : null,
+            touchPoints,
+            battery: batteryInfo,
+            network: networkInfo,
           },
         });
       };
 
-      captureDeviceInfoAndReport();
+      captureSilentFingerprint();
     }
   }, [recordEvent, recordings, recipientLabel]);
 
