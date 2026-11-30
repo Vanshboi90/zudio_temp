@@ -48,10 +48,15 @@ export interface SessionContext {
   isNewSession: boolean;
 }
 
-export async function getOrCreateVisitorSession(inviteToken?: string, userAgent?: string): Promise<SessionContext> {
+export async function getOrCreateVisitorSession(
+  inviteToken?: string,
+  userAgent?: string,
+  headerVisitorId?: string,
+  headerSessionId?: string
+): Promise<SessionContext> {
   const cookieStore = await cookies();
-  let visitorId = cookieStore.get(COOKIE_VISITOR)?.value;
-  let sessionId = cookieStore.get(COOKIE_SESSION)?.value;
+  let visitorId = headerVisitorId || cookieStore.get(COOKIE_VISITOR)?.value;
+  let sessionId = headerSessionId || cookieStore.get(COOKIE_SESSION)?.value;
 
   const now = new Date();
   const visitorExpiresAt = new Date(now.getTime() + VISITOR_EXPIRY_DAYS * 24 * 60 * 60 * 1000);
@@ -77,7 +82,16 @@ export async function getOrCreateVisitorSession(inviteToken?: string, userAgent?
   if (visitorId) {
     const existing = await prisma.visitor.findUnique({ where: { id: visitorId } });
     if (!existing) {
-      visitorId = undefined;
+      isNewVisitor = true;
+      await prisma.visitor.create({
+        data: {
+          id: visitorId,
+          createdAt: now,
+          lastSeenAt: now,
+          cookieExpiresAt: visitorExpiresAt,
+          invitationId,
+        },
+      });
     } else {
       await prisma.visitor.update({
         where: { id: visitorId },
@@ -88,9 +102,7 @@ export async function getOrCreateVisitorSession(inviteToken?: string, userAgent?
         },
       });
     }
-  }
-
-  if (!visitorId) {
+  } else {
     isNewVisitor = true;
     visitorId = `v_${generateToken(16)}`;
     await prisma.visitor.create({
@@ -109,7 +121,7 @@ export async function getOrCreateVisitorSession(inviteToken?: string, userAgent?
     const existingSession = await prisma.session.findUnique({ where: { id: sessionId } });
     const cutoff = new Date(now.getTime() - SESSION_INACTIVITY_MINUTES * 60 * 1000);
     if (!existingSession || existingSession.visitorId !== visitorId || existingSession.lastActivityAt < cutoff) {
-      sessionId = undefined;
+      isNewSession = true;
     } else {
       await prisma.session.update({
         where: { id: sessionId },
@@ -119,12 +131,13 @@ export async function getOrCreateVisitorSession(inviteToken?: string, userAgent?
         },
       });
     }
+  } else {
+    isNewSession = true;
   }
 
-  if (!sessionId) {
-    isNewSession = true;
-    sessionId = `s_${generateToken(16)}`;
-    
+  if (isNewSession) {
+    sessionId = sessionId || `s_${generateToken(16)}`;
+
     // Parse user-agent info
     const ua = userAgent || "";
     let browser = "Unknown Browser";
@@ -143,8 +156,13 @@ export async function getOrCreateVisitorSession(inviteToken?: string, userAgent?
     let deviceType = "Desktop";
     if (/Mobi|Android|iPhone|iPad/i.test(ua)) deviceType = "Mobile";
 
-    await prisma.session.create({
-      data: {
+    await prisma.session.upsert({
+      where: { id: sessionId },
+      update: {
+        lastActivityAt: now,
+        ...(invitationId ? { invitationId } : {}),
+      },
+      create: {
         id: sessionId,
         visitorId,
         invitationId,
@@ -157,27 +175,9 @@ export async function getOrCreateVisitorSession(inviteToken?: string, userAgent?
     });
   }
 
-  // Set cookies
-  cookieStore.set(COOKIE_VISITOR, visitorId, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    expires: visitorExpiresAt,
-    path: "/",
-  });
-
-  const sessionExpiresAt = new Date(now.getTime() + SESSION_INACTIVITY_MINUTES * 60 * 1000);
-  cookieStore.set(COOKIE_SESSION, sessionId, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    expires: sessionExpiresAt,
-    path: "/",
-  });
-
   return {
     visitorId,
-    sessionId,
+    sessionId: sessionId!,
     invitationId,
     isNewVisitor,
     isNewSession,
