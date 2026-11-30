@@ -4,6 +4,7 @@ import path from "path";
 import { prisma } from "@/lib/prisma";
 import { verifyStreamToken } from "@/lib/session";
 import { cookies } from "next/headers";
+import { isR2Configured, fetchAudioFromR2 } from "@/lib/r2";
 
 export async function GET(
   req: NextRequest,
@@ -42,6 +43,36 @@ export async function GET(
     return new NextResponse("Audio recording not found", { status: 404 });
   }
 
+  const rangeHeader = req.headers.get("range");
+
+  // 1. Try Cloudflare R2 if configured
+  if (isR2Configured()) {
+    try {
+      const r2Result = await fetchAudioFromR2(audio.storageKey, rangeHeader);
+      if (r2Result) {
+        const headers: Record<string, string> = {
+          "Accept-Ranges": "bytes",
+          "Content-Type": r2Result.contentType,
+          "Cache-Control": "private, max-age=3600",
+        };
+        if (r2Result.contentLength !== undefined) {
+          headers["Content-Length"] = r2Result.contentLength.toString();
+        }
+        if (r2Result.contentRange) {
+          headers["Content-Range"] = r2Result.contentRange;
+        }
+
+        return new NextResponse(r2Result.body, {
+          status: r2Result.statusCode,
+          headers,
+        });
+      }
+    } catch (err) {
+      console.error("Failed fetching from Cloudflare R2, attempting local fallback:", err);
+    }
+  }
+
+  // 2. Fallback to local storage (for development / local files)
   const filePath = path.join(process.cwd(), "storage", "audio", audio.storageKey);
   if (!fs.existsSync(filePath)) {
     return new NextResponse("Audio asset missing on storage", { status: 404 });
@@ -49,14 +80,11 @@ export async function GET(
 
   const stat = fs.statSync(filePath);
   const fileSize = stat.size;
-  const rangeHeader = req.headers.get("range");
 
-  // Determine mime type
   const ext = path.extname(audio.storageKey).toLowerCase();
   const mimeType = ext === ".mp3" ? "audio/mpeg" : ext === ".ogg" ? "audio/ogg" : "audio/wav";
 
   if (rangeHeader) {
-    // Parse Range header (e.g. "bytes=0-1024")
     const parts = rangeHeader.replace(/bytes=/, "").split("-");
     const start = parseInt(parts[0], 10);
     const end = parts[1] ? parseInt(parts[1], 10) : fileSize - 1;
@@ -73,7 +101,6 @@ export async function GET(
     const chunksize = end - start + 1;
     const stream = fs.createReadStream(filePath, { start, end });
 
-    // Node readable to web stream conversion
     const webStream = new ReadableStream({
       start(controller) {
         stream.on("data", (chunk) => controller.enqueue(chunk));
@@ -97,7 +124,6 @@ export async function GET(
     });
   }
 
-  // Full file stream
   const stream = fs.createReadStream(filePath);
   const webStream = new ReadableStream({
     start(controller) {
