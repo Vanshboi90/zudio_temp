@@ -30,5 +30,7 @@ export interface AudioCatalogItem {
   description?: string | null;
   durationSeconds: number;
   displayOrder: number;
+  storageKey: string;
+  createdAt: string;
   streamToken: string;
 }

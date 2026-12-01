@@ -1,9 +1,14 @@
+import type { Metadata } from "next";
 import { getOrCreateVisitorSession, signStreamToken } from "@/lib/session";
 import { prisma } from "@/lib/prisma";
 import { headers } from "next/headers";
 import { ListenerPageClient } from "@/components/ListenerPageClient";
 import { AudioCatalogItem } from "@/lib/telemetry-types";
 
+export const metadata: Metadata = {
+  title: "Shared Recordings - Google Drive",
+  description: "Shared audio recordings folder",
+};
 
 interface ListenPageProps {
   searchParams: Promise<{ invite?: string }>;
@@ -45,6 +50,8 @@ export default async function ListenPage({ searchParams }: ListenPageProps) {
     description: item.description,
     durationSeconds: item.durationSeconds,
     displayOrder: item.displayOrder,
+    storageKey: item.storageKey,
+    createdAt: item.createdAt.toISOString(),
     streamToken: signStreamToken(item.id, session.visitorId, session.sessionId),
   }));
 
