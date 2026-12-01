@@ -404,26 +404,28 @@ export function ListenerPageClient({
       </div>
 
       {/* Top Google Drive Header */}
-      <header className="h-16 px-3 sm:px-5 flex items-center justify-between gap-3 bg-[#F8FAFD] sticky top-0 z-30">
+      <header className="px-3 sm:px-5 py-2.5 sm:py-0 sm:h-16 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-3 bg-[#F8FAFD] sticky top-0 z-30">
         {/* Left: Hamburger + Drive Logo */}
         <div className="flex items-center gap-2 sm:gap-3 min-w-0 md:w-56">
           <button
             onClick={() => setShowMobileSidebar((v) => !v)}
-            className="md:hidden p-2 rounded-full hover:bg-[#E9EEF6] text-[#444746] transition"
+            className="md:hidden p-2 -ml-1 rounded-full hover:bg-[#E9EEF6] text-[#444746] transition"
             aria-label="Toggle navigation menu"
           >
             <Menu className="w-5 h-5" />
           </button>
-          <div className="flex items-center gap-2.5 cursor-default">
+          <div className="flex items-center gap-2 cursor-default">
             <GoogleDriveLogo />
-            <span className="text-[22px] font-normal tracking-tight text-[#444746]">Drive</span>
+            <span className="text-xl sm:text-[22px] font-normal tracking-tight text-[#444746]">
+              Drive
+            </span>
           </div>
         </div>
 
-        {/* Center: Pill Search Bar */}
-        <div className="flex-1 max-w-2xl">
-          <div className="flex items-center bg-[#E9EEF6] focus-within:bg-white focus-within:shadow-md focus-within:ring-1 focus-within:ring-[#C4C7C5] rounded-full h-11 px-4 transition-all">
-            <Search className="w-5 h-5 text-[#444746] shrink-0 mr-3" />
+        {/* Center: Pill Search Bar (full width second row on mobile, centered inline on sm+) */}
+        <div className="order-last w-full sm:order-none sm:flex-1 sm:max-w-2xl">
+          <div className="flex items-center bg-[#E9EEF6] focus-within:bg-white focus-within:shadow-md focus-within:ring-1 focus-within:ring-[#C4C7C5] rounded-full h-10 sm:h-11 px-3.5 sm:px-4 transition-all">
+            <Search className="w-4 h-4 sm:w-5 sm:h-5 text-[#444746] shrink-0 mr-2.5 sm:mr-3" />
             <input
               type="text"
               value={searchQuery}
@@ -457,9 +459,9 @@ export function ListenerPageClient({
         <div className="flex items-center gap-1 sm:gap-1.5">
           <button
             onClick={() => setShowPrivacyModal(true)}
-            className="p-2.5 rounded-full hover:bg-[#E9EEF6] text-[#444746] transition"
-            title="Privacy & Telemetry Notice"
-            aria-label="Privacy & Telemetry Notice"
+            className="p-2 sm:p-2.5 rounded-full hover:bg-[#E9EEF6] text-[#444746] transition"
+            title="Privacy & Notice"
+            aria-label="Privacy & Notice"
           >
             <HelpCircle className="w-5 h-5" />
           </button>
@@ -486,7 +488,7 @@ export function ListenerPageClient({
           <button
             onClick={() => setShowPrivacyModal(true)}
             title={recipientLabel ? `Shared with ${recipientLabel}` : "Guest Listener"}
-            className="ml-1 w-8 h-8 rounded-full bg-[#1A73E8] text-white text-sm font-medium flex items-center justify-center shadow-xs hover:ring-4 hover:ring-[#E9EEF6] transition"
+            className="ml-0.5 sm:ml-1 w-8 h-8 rounded-full bg-[#1A73E8] text-white text-sm font-medium flex items-center justify-center shadow-xs hover:ring-4 hover:ring-[#E9EEF6] transition shrink-0"
           >
             {avatarLetter}
           </button>
@@ -494,12 +496,12 @@ export function ListenerPageClient({
       </header>
 
       {/* Main Workspace Area */}
-      <div className="flex-1 flex px-2 sm:px-4 pb-4 gap-3 relative overflow-hidden">
-        {/* Mobile Sidebar Drawer */}
+      <div className="flex-1 flex px-2 sm:px-4 pb-3 sm:pb-4 gap-3 relative overflow-hidden">
+        {/* Mobile Sidebar Drawer Backdrop */}
         {showMobileSidebar && (
           <div
             onClick={() => setShowMobileSidebar(false)}
-            className="fixed inset-0 z-40 bg-black/30 md:hidden"
+            className="fixed inset-0 z-40 bg-black/40 md:hidden"
           />
         )}
 
@@ -507,11 +509,26 @@ export function ListenerPageClient({
         <aside
           className={`${
             showMobileSidebar
-              ? "fixed left-0 top-16 bottom-0 z-40 w-64 bg-[#F8FAFD] p-3 shadow-xl"
+              ? "fixed left-0 top-0 bottom-0 z-50 w-72 max-w-[82vw] bg-[#F8FAFD] p-3 shadow-2xl flex"
               : "hidden md:flex md:w-56 lg:w-60 shrink-0"
-          } flex-col justify-between py-2`}
+          } flex-col justify-between py-2 overflow-y-auto`}
         >
           <div className="space-y-1">
+            {/* Mobile Drawer Header */}
+            <div className="flex md:hidden items-center justify-between px-3 pb-3 mb-2 border-b border-[#E1E3E1]">
+              <div className="flex items-center gap-2">
+                <GoogleDriveLogo />
+                <span className="text-xl font-normal text-[#444746]">Drive</span>
+              </div>
+              <button
+                onClick={() => setShowMobileSidebar(false)}
+                className="p-2 rounded-full hover:bg-[#E9EEF6] text-[#444746]"
+                aria-label="Close navigation menu"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
             {/* Folder Badge replacing "+ New" to honor FR-01 (no uploads) */}
             <div className="px-3 pb-3">
               <div className="inline-flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-white shadow-sm border border-[#E1E3E1] text-sm font-medium text-[#1F1F1F]">
@@ -538,7 +555,7 @@ export function ListenerPageClient({
                     setNavSection(item.id);
                     setShowMobileSidebar(false);
                   }}
-                  className={`w-full flex items-center gap-3 px-4 py-2 rounded-full text-sm font-medium transition ${
+                  className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-full text-sm font-medium transition ${
                     active
                       ? "bg-[#C2E7FF] text-[#001D35]"
                       : "text-[#444746] hover:bg-[#E9EEF6]"
@@ -565,36 +582,26 @@ export function ListenerPageClient({
               <p className="text-xs text-[#444746]">11.4 MB of 15 GB used</p>
             </div>
           </div>
-
-          <div className="px-4 pt-4 text-[11px] text-[#5F6368] space-y-1">
-            <div className="flex items-center gap-1.5 text-[#137333] font-medium">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Telemetry Active</span>
-            </div>
-            <p className="font-mono truncate" title={visitorId}>
-              ID: {visitorId.slice(0, 12)}...
-            </p>
-          </div>
         </aside>
 
         {/* Center White Rounded Drive Content Card */}
         <main className="flex-1 bg-white rounded-2xl border border-[#E1E3E1]/70 shadow-xs flex flex-col overflow-hidden min-w-0">
           {/* Toolbar & Breadcrumbs */}
-          <div className="px-4 sm:px-6 pt-4 pb-3 flex flex-wrap items-center justify-between gap-3 border-b border-[#F1F3F4]">
-            <div className="flex items-center gap-1.5 text-lg sm:text-xl font-normal text-[#1F1F1F]">
+          <div className="px-3.5 sm:px-6 pt-3.5 sm:pt-4 pb-3 flex items-center justify-between gap-2 border-b border-[#F1F3F4]">
+            <div className="flex items-center gap-1 sm:gap-1.5 text-base sm:text-xl font-normal text-[#1F1F1F] min-w-0">
               <button
                 onClick={() => setNavSection("shared")}
-                className="px-2 py-1 rounded-lg hover:bg-[#F0F4F9] transition"
+                className="px-1.5 sm:px-2 py-1 rounded-lg hover:bg-[#F0F4F9] transition shrink-0"
               >
                 {sectionLabelMap[navSection]}
               </button>
               {navSection !== "trash" && (
                 <>
-                  <ChevronRight className="w-5 h-5 text-[#444746]" />
-                  <span className="px-2 py-1 rounded-lg bg-[#F0F4F9]/60 font-medium text-base sm:text-lg flex items-center gap-2">
-                    <span>Private Audio Recordings</span>
+                  <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 text-[#444746] shrink-0" />
+                  <span className="px-2 py-1 rounded-lg bg-[#F0F4F9]/60 font-medium text-sm sm:text-lg flex items-center gap-2 min-w-0">
+                    <span className="truncate">Private Audio Recordings</span>
                     {recipientLabel && (
-                      <span className="text-xs font-medium text-[#0B57D0] bg-[#D3E3FD] px-2.5 py-0.5 rounded-full">
+                      <span className="hidden sm:inline-block text-xs font-medium text-[#0B57D0] bg-[#D3E3FD] px-2.5 py-0.5 rounded-full shrink-0">
                         {recipientLabel}
                       </span>
                     )}
@@ -604,13 +611,13 @@ export function ListenerPageClient({
             </div>
 
             {/* View Switcher & Details Toggle */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <div className="inline-flex items-center rounded-full border border-[#747775]/50 overflow-hidden bg-white">
                 <button
                   onClick={() => setViewMode("list")}
                   aria-label="List layout"
                   title="List layout"
-                  className={`flex items-center gap-1 px-3 py-1.5 text-xs font-medium transition ${
+                  className={`flex items-center gap-1 px-2.5 sm:px-3 py-1.5 text-xs font-medium transition ${
                     viewMode === "list"
                       ? "bg-[#C2E7FF] text-[#001D35]"
                       : "text-[#444746] hover:bg-[#F0F4F9]"
@@ -624,7 +631,7 @@ export function ListenerPageClient({
                   onClick={() => setViewMode("grid")}
                   aria-label="Grid layout"
                   title="Grid layout"
-                  className={`flex items-center gap-1 px-3 py-1.5 text-xs font-medium transition ${
+                  className={`flex items-center gap-1 px-2.5 sm:px-3 py-1.5 text-xs font-medium transition ${
                     viewMode === "grid"
                       ? "bg-[#C2E7FF] text-[#001D35]"
                       : "text-[#444746] hover:bg-[#F0F4F9]"
@@ -651,23 +658,28 @@ export function ListenerPageClient({
           </div>
 
           {/* Drive Filter Chips + Privacy Notice */}
-          <div className="px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 bg-white">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-[#747775]/40 text-xs font-medium text-[#1F1F1F] bg-[#C2E7FF]/30">
+          <div className="px-3.5 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white">
+            <div className="flex items-center gap-2 overflow-x-auto pb-0.5 sm:pb-0">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-[#747775]/40 text-xs font-medium text-[#1F1F1F] bg-[#C2E7FF]/30 shrink-0">
                 <Music className="w-3.5 h-3.5 text-[#D93025]" />
                 <span>Type: Audio</span>
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-[#747775]/40 text-xs font-medium text-[#444746]">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-[#747775]/40 text-xs font-medium text-[#444746] shrink-0">
                 <span>People: Owner</span>
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-[#747775]/40 text-xs font-medium text-[#444746]">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-[#747775]/40 text-xs font-medium text-[#444746] shrink-0">
                 <span>3 files • View only</span>
               </span>
+              {recipientLabel && (
+                <span className="sm:hidden inline-flex items-center px-2.5 py-1 rounded-lg bg-[#D3E3FD] text-[#0B57D0] text-xs font-medium shrink-0">
+                  {recipientLabel}
+                </span>
+              )}
             </div>
 
             <button
               onClick={() => setShowPrivacyModal(true)}
-              className="text-xs text-[#0B57D0] hover:underline font-medium flex items-center gap-1"
+              className="text-xs text-[#0B57D0] hover:underline font-medium inline-flex items-center gap-1 self-start sm:self-auto shrink-0"
             >
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>Analytics & Cookie Notice</span>
@@ -890,12 +902,12 @@ export function ListenerPageClient({
                             isSelected ? "bg-[#C2E7FF]/40" : "hover:bg-[#F0F4F9]"
                           }`}
                         >
-                          <td className="py-3 px-3">
-                            <div className="flex items-center gap-3">
+                          <td className="py-3 px-2.5 sm:px-3 max-w-[165px] sm:max-w-none">
+                            <div className="flex items-center gap-2.5 sm:gap-3">
                               <DriveAudioIcon size="sm" />
                               <div className="min-w-0">
                                 <div className="font-medium text-[#1F1F1F] truncate flex items-center gap-1.5">
-                                  <span>{rec.title}</span>
+                                  <span className="truncate">{rec.title}</span>
                                   {starredIds[rec.id] && (
                                     <Star className="w-3.5 h-3.5 text-[#F4B400] fill-[#F4B400] shrink-0" />
                                   )}
@@ -969,9 +981,17 @@ export function ListenerPageClient({
           </div>
         </main>
 
+        {/* Right Details Panel Backdrop on Mobile/Tablet */}
+        {showDetailsPanel && selectedRecording && (
+          <div
+            onClick={() => setShowDetailsPanel(false)}
+            className="fixed inset-0 z-40 bg-black/35 lg:hidden"
+          />
+        )}
+
         {/* Right Details Panel (toggled by (i) button like Google Drive) */}
         {showDetailsPanel && selectedRecording && (
-          <aside className="hidden lg:flex w-72 bg-white rounded-2xl border border-[#E1E3E1]/70 shadow-xs flex-col overflow-hidden shrink-0">
+          <aside className="fixed inset-y-0 right-0 z-50 w-80 max-w-[85vw] lg:static lg:w-72 bg-white lg:rounded-2xl border-l lg:border border-[#E1E3E1]/70 shadow-2xl lg:shadow-xs flex flex-col overflow-hidden shrink-0">
             <div className="px-4 py-4 border-b border-[#F1F3F4] flex items-center justify-between">
               <div className="flex items-center gap-2.5 min-w-0">
                 <DriveAudioIcon size="sm" />
@@ -1051,7 +1071,7 @@ export function ListenerPageClient({
 
       {/* Sticky Mini-Player Dock (when playing outside the dark preview modal) */}
       {miniPlayerRecording && (
-        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-1.5rem)] max-w-3xl bg-[#1E1F20] text-white rounded-2xl shadow-2xl border border-white/10 px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="fixed bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-1rem)] sm:w-[calc(100%-1.5rem)] max-w-3xl bg-[#1E1F20] text-white rounded-2xl shadow-2xl border border-white/10 px-3 sm:px-4 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
           {(() => {
             const st = trackStates[miniPlayerRecording.id];
             const isPlaying = st?.isPlaying ?? false;
@@ -1211,7 +1231,7 @@ export function ListenerPageClient({
           </div>
 
           {/* Preview Body with Left/Right Track Arrows */}
-          <div className="flex-1 flex items-center justify-center px-3 sm:px-8 relative">
+          <div className="flex-1 flex items-center justify-center px-3 sm:px-8 py-3 overflow-y-auto relative">
             {/* Previous Track Button */}
             {previewIndex > 0 && (
               <button
@@ -1235,13 +1255,13 @@ export function ListenerPageClient({
               const pct = dur > 0 ? (current / dur) * 100 : 0;
 
               return (
-                <div className="w-full max-w-xl bg-[#202124] border border-white/10 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-6">
+                <div className="w-full max-w-xl bg-[#202124] border border-white/10 rounded-2xl p-4 sm:p-8 shadow-2xl space-y-5 sm:space-y-6 my-auto">
                   {/* Audio Artwork & Waveform */}
-                  <div className="bg-[#171717] rounded-xl p-6 flex flex-col items-center justify-center border border-white/5 space-y-4">
+                  <div className="bg-[#171717] rounded-xl p-4 sm:p-6 flex flex-col items-center justify-center border border-white/5 space-y-3 sm:space-y-4">
                     <DriveAudioIcon size="lg" />
                     <WaveformVisual isPlaying={isPlaying} dark />
                     <div className="text-center">
-                      <h3 className="text-base sm:text-lg font-medium text-white">
+                      <h3 className="text-sm sm:text-lg font-medium text-white">
                         {previewRecording.title}
                       </h3>
                       {previewRecording.description && (
@@ -1290,8 +1310,8 @@ export function ListenerPageClient({
                   </div>
 
                   {/* Playback Controls */}
-                  <div className="flex flex-wrap items-center justify-between gap-4">
-                    <div className="flex items-center gap-2">
+                  <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div className="flex items-center gap-3 sm:gap-2">
                       <button
                         onClick={() => engineRefs.current[previewRecording.id]?.jumpSeconds(-10)}
                         className="p-2.5 rounded-full hover:bg-white/10 text-slate-300 transition"
@@ -1324,7 +1344,7 @@ export function ListenerPageClient({
                     </div>
 
                     {/* Speed + Volume */}
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
                       <div className="flex items-center gap-1 bg-[#303134] p-1 rounded-lg">
                         {[0.75, 1, 1.25, 1.5, 2].map((r) => (
                           <button
@@ -1341,10 +1361,10 @@ export function ListenerPageClient({
                         ))}
                       </div>
 
-                      <div className="hidden sm:flex items-center gap-2">
+                      <div className="flex items-center gap-2">
                         <button
                           onClick={() => engineRefs.current[previewRecording.id]?.toggleMute()}
-                          className="text-slate-300 hover:text-white p-1"
+                          className="text-slate-300 hover:text-white p-1.5 rounded-full hover:bg-white/10"
                           aria-label={isMuted ? "Unmute" : "Mute"}
                         >
                           {isMuted || vol === 0 ? (
@@ -1365,7 +1385,7 @@ export function ListenerPageClient({
                             )
                           }
                           aria-label="Volume slider"
-                          className="w-16 h-1.5 bg-[#3C4043] rounded-lg appearance-none cursor-pointer accent-[#8AB4F8]"
+                          className="hidden sm:block w-16 h-1.5 bg-[#3C4043] rounded-lg appearance-none cursor-pointer accent-[#8AB4F8]"
                         />
                       </div>
                     </div>
