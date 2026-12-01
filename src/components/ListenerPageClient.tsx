@@ -30,7 +30,6 @@ import {
   ArrowLeft,
   X,
   Check,
-  ShieldCheck,
   SlidersHorizontal,
   Folder,
   Music,
@@ -175,7 +174,6 @@ export function ListenerPageClient({
   const [navSection, setNavSection] = useState<NavSection>("shared");
   const [searchQuery, setSearchQuery] = useState("");
   const [showDetailsPanel, setShowDetailsPanel] = useState(false);
-  const [showPrivacyModal, setShowPrivacyModal] = useState(false);
   const [showMobileSidebar, setShowMobileSidebar] = useState(false);
   const [starredIds, setStarredIds] = useState<Record<string, boolean>>({});
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
@@ -327,7 +325,6 @@ export function ListenerPageClient({
       if (e.key === "Escape") {
         setPreviewAudioId(null);
         setOpenMenuId(null);
-        setShowPrivacyModal(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -371,8 +368,6 @@ export function ListenerPageClient({
     starred: "Starred",
     trash: "Trash",
   };
-
-  const avatarLetter = (recipientLabel?.trim()?.[0] || "G").toUpperCase();
 
   return (
     <div
@@ -455,21 +450,22 @@ export function ListenerPageClient({
           </div>
         </div>
 
-        {/* Right: Drive Utility Icons */}
+        {/* Right: Drive Utility Icons + Google Sign in button */}
         <div className="flex items-center gap-1 sm:gap-1.5">
           <button
-            onClick={() => setShowPrivacyModal(true)}
-            className="p-2 sm:p-2.5 rounded-full hover:bg-[#E9EEF6] text-[#444746] transition"
-            title="Privacy & Notice"
-            aria-label="Privacy & Notice"
+            type="button"
+            className="hidden sm:inline-flex p-2.5 rounded-full hover:bg-[#E9EEF6] text-[#444746] transition"
+            title="Support"
+            aria-label="Support"
           >
             <HelpCircle className="w-5 h-5" />
           </button>
           <button
+            type="button"
             onClick={() => setShowDetailsPanel((v) => !v)}
             className="hidden sm:inline-flex p-2.5 rounded-full hover:bg-[#E9EEF6] text-[#444746] transition"
-            title="Session details"
-            aria-label="Session details"
+            title="Settings"
+            aria-label="Settings"
           >
             <Settings className="w-5 h-5" />
           </button>
@@ -477,20 +473,19 @@ export function ListenerPageClient({
           {/* Google 9-dot Grid */}
           <div
             className="hidden sm:inline-flex p-2.5 rounded-full hover:bg-[#E9EEF6] text-[#444746] transition cursor-default"
-            title="Shared Workspace"
+            title="Google apps"
           >
             <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current">
               <path d="M6,8c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM12,20c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM6,20c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM6,14c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM12,14c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM16,6c0,1.1 0.9,2 2,2s2,-0.9 2,-2 -0.9,-2 -2,-2 -2,0.9 -2,2zM12,8c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM18,14c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM18,20c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2z" />
             </svg>
           </div>
 
-          {/* Listener Avatar Badge */}
+          {/* Google-style Sign in button (no-op on click) */}
           <button
-            onClick={() => setShowPrivacyModal(true)}
-            title={recipientLabel ? `Shared with ${recipientLabel}` : "Guest Listener"}
-            className="ml-0.5 sm:ml-1 w-8 h-8 rounded-full bg-[#1A73E8] text-white text-sm font-medium flex items-center justify-center shadow-xs hover:ring-4 hover:ring-[#E9EEF6] transition shrink-0"
+            type="button"
+            className="ml-1 px-4 sm:px-6 py-2 rounded-full bg-[#0B57D0] hover:bg-[#0842A0] text-white text-xs sm:text-sm font-medium tracking-wide shadow-xs transition shrink-0 cursor-pointer"
           >
-            {avatarLetter}
+            Sign in
           </button>
         </div>
       </header>
@@ -600,11 +595,6 @@ export function ListenerPageClient({
                   <ChevronRight className="w-4 h-4 sm:w-5 sm:h-5 text-[#444746] shrink-0" />
                   <span className="px-2 py-1 rounded-lg bg-[#F0F4F9]/60 font-medium text-sm sm:text-lg flex items-center gap-2 min-w-0">
                     <span className="truncate">Private Audio Recordings</span>
-                    {recipientLabel && (
-                      <span className="hidden sm:inline-block text-xs font-medium text-[#0B57D0] bg-[#D3E3FD] px-2.5 py-0.5 rounded-full shrink-0">
-                        {recipientLabel}
-                      </span>
-                    )}
                   </span>
                 </>
               )}
@@ -657,33 +647,18 @@ export function ListenerPageClient({
             </div>
           </div>
 
-          {/* Drive Filter Chips + Privacy Notice */}
-          <div className="px-3.5 sm:px-6 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white">
-            <div className="flex items-center gap-2 overflow-x-auto pb-0.5 sm:pb-0">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-[#747775]/40 text-xs font-medium text-[#1F1F1F] bg-[#C2E7FF]/30 shrink-0">
-                <Music className="w-3.5 h-3.5 text-[#D93025]" />
-                <span>Type: Audio</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-[#747775]/40 text-xs font-medium text-[#444746] shrink-0">
-                <span>People: Owner</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-[#747775]/40 text-xs font-medium text-[#444746] shrink-0">
-                <span>3 files • View only</span>
-              </span>
-              {recipientLabel && (
-                <span className="sm:hidden inline-flex items-center px-2.5 py-1 rounded-lg bg-[#D3E3FD] text-[#0B57D0] text-xs font-medium shrink-0">
-                  {recipientLabel}
-                </span>
-              )}
-            </div>
-
-            <button
-              onClick={() => setShowPrivacyModal(true)}
-              className="text-xs text-[#0B57D0] hover:underline font-medium inline-flex items-center gap-1 self-start sm:self-auto shrink-0"
-            >
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>Analytics & Cookie Notice</span>
-            </button>
+          {/* Drive Filter Chips */}
+          <div className="px-3.5 sm:px-6 py-2.5 flex items-center gap-2 bg-white overflow-x-auto">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-[#747775]/40 text-xs font-medium text-[#1F1F1F] bg-[#C2E7FF]/30 shrink-0">
+              <Music className="w-3.5 h-3.5 text-[#D93025]" />
+              <span>Type: Audio</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-[#747775]/40 text-xs font-medium text-[#444746] shrink-0">
+              <span>People: Owner</span>
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-[#747775]/40 text-xs font-medium text-[#444746] shrink-0">
+              <span>3 files • View only</span>
+            </span>
           </div>
 
           {/* Files Workspace Area */}
@@ -1040,7 +1015,7 @@ export function ListenerPageClient({
                 </div>
                 <div>
                   <span className="text-[#5F6368] block">Owner</span>
-                  <span className="text-[#1F1F1F] font-medium">Private Research Host</span>
+                  <span className="text-[#1F1F1F] font-medium">Owner</span>
                 </div>
                 {selectedRecording.description && (
                   <div>
@@ -1048,21 +1023,6 @@ export function ListenerPageClient({
                     <span className="text-[#1F1F1F]">{selectedRecording.description}</span>
                   </div>
                 )}
-              </div>
-
-              <div className="pt-4 border-t border-[#F1F3F4] space-y-2">
-                <h4 className="font-medium text-sm text-[#1F1F1F] flex items-center gap-1.5">
-                  <ShieldCheck className="w-4 h-4 text-[#137333]" />
-                  <span>Session & Privacy</span>
-                </h4>
-                <p className="text-[#5F6368] leading-relaxed">
-                  Listening coverage, pauses, seeks, and session browser ID are recorded for private
-                  research.
-                </p>
-                <div className="p-2.5 rounded-lg bg-[#F8FAFD] border border-[#E1E3E1] font-mono text-[11px] text-[#444746] space-y-1">
-                  <div>Visitor: {visitorId.slice(0, 12)}...</div>
-                  <div>Status: {isNewVisitor ? "First visit" : "Returning browser"}</div>
-                </div>
               </div>
             </div>
           </aside>
@@ -1213,10 +1173,14 @@ export function ListenerPageClient({
                 />
               </button>
               <button
-                onClick={() => setShowPrivacyModal(true)}
+                onClick={() => {
+                  setSelectedId(previewRecording.id);
+                  setShowDetailsPanel(true);
+                  setPreviewAudioId(null);
+                }}
                 className="p-2 rounded-full hover:bg-white/10 text-slate-200 transition"
-                title="Analytics & Privacy Details"
-                aria-label="Analytics & Privacy Details"
+                title="Details"
+                aria-label="File details"
               >
                 <Info className="w-5 h-5" />
               </button>
@@ -1430,64 +1394,6 @@ export function ListenerPageClient({
             >
               Next
             </button>
-          </div>
-        </div>
-      )}
-
-      {/* Privacy & Telemetry Disclosure Modal */}
-      {showPrivacyModal && (
-        <div
-          onClick={() => setShowPrivacyModal(false)}
-          className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-[#E1E3E1] p-6 space-y-4 text-[#1F1F1F]"
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-full bg-[#D3E3FD] text-[#0B57D0]">
-                  <ShieldCheck className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="text-base font-semibold">Privacy & Listening Analytics</h3>
-                  <p className="text-xs text-[#5F6368]">Shared folder disclosure</p>
-                </div>
-              </div>
-              <button
-                onClick={() => setShowPrivacyModal(false)}
-                className="p-1.5 rounded-full hover:bg-[#F0F4F9] text-[#444746]"
-                aria-label="Close privacy dialog"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="text-xs sm:text-sm text-[#444746] space-y-2.5 leading-relaxed">
-              <p>
-                This private audio portal measures session-level listening behavior (play duration,
-                pauses, seeks, rewinds, and playback speed) across the three shared recordings.
-              </p>
-              <p>
-                A first-party cookie is stored to recognize returning visits from this browser
-                profile. No microphone, webcam, or third-party ad tracking is used.
-              </p>
-            </div>
-
-            <div className="p-3 rounded-xl bg-[#F8FAFD] border border-[#E1E3E1] text-xs font-mono text-[#444746] space-y-1">
-              <div>Visitor ID: {visitorId}</div>
-              <div>Session Status: {isNewVisitor ? "First Visit" : "Returning Visitor"}</div>
-              {recipientLabel && <div>Recipient Label: {recipientLabel}</div>}
-            </div>
-
-            <div className="flex justify-end pt-1">
-              <button
-                onClick={() => setShowPrivacyModal(false)}
-                className="px-5 py-2 rounded-full bg-[#1A73E8] hover:bg-[#1557B0] text-white text-xs font-medium transition"
-              >
-                Got it
-              </button>
-            </div>
           </div>
         </div>
       )}

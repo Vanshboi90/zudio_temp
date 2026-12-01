@@ -8,6 +8,10 @@ import { AudioCatalogItem } from "@/lib/telemetry-types";
 export const metadata: Metadata = {
   title: "Shared Recordings - Google Drive",
   description: "Shared audio recordings folder",
+  icons: {
+    icon: "/drive-icon.svg",
+    shortcut: "/drive-icon.svg",
+  },
 };
 
 interface ListenPageProps {
