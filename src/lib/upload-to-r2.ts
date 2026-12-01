@@ -2,6 +2,7 @@ import "dotenv/config";
 import fs from "fs";
 import path from "path";
 import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
+import { getAudioMimeType } from "./audio-mime";
 
 const accountId = process.env.R2_ACCOUNT_ID;
 const accessKeyId = process.env.R2_ACCESS_KEY_ID;
@@ -36,8 +37,7 @@ async function uploadAudioFilesToR2() {
   for (const fileName of files) {
     const filePath = path.join(storageDir, fileName);
     const fileBuffer = fs.readFileSync(filePath);
-    const ext = path.extname(fileName).toLowerCase();
-    const contentType = ext === ".mp3" ? "audio/mpeg" : ext === ".ogg" ? "audio/ogg" : "audio/wav";
+    const contentType = getAudioMimeType(fileName);
 
     console.log(`Uploading ${fileName} (${(fileBuffer.length / 1024 / 1024).toFixed(2)} MB)...`);
 

@@ -199,7 +199,9 @@ export default async function VisitorDetailPage({ params }: VisitorDetailPagePro
           <div className="text-xl font-bold text-purple-300">
             {formatSeconds(totalListeningSeconds)}
           </div>
-          <span className="text-xs text-slate-500 mt-1 block">Across all 3 recordings</span>
+          <span className="text-xs text-slate-500 mt-1 block">
+            Across {audioFiles.length} {audioFiles.length === 1 ? "recording" : "recordings"}
+          </span>
         </div>
 
         <div className="p-5 rounded-2xl bg-slate-900/60 border border-slate-800">

@@ -66,7 +66,8 @@ export default async function AdminOverviewPage() {
             Behavioral Analytics Dashboard
           </h1>
           <p className="text-sm text-slate-400 mt-1">
-            Aggregate listener telemetry and per-second playback engagement across 3 recordings
+            Aggregate listener telemetry and per-second playback engagement across{" "}
+            {audioFiles.length} {audioFiles.length === 1 ? "recording" : "recordings"}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -133,14 +134,16 @@ export default async function AdminOverviewPage() {
         </div>
       </div>
 
-      {/* 3 Fixed Recordings Overview Cards */}
+      {/* Configured Recordings Overview Cards */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold text-white">Three Configured Audio Recordings</h2>
+          <h2 className="text-lg font-bold text-white">
+            Configured Audio {audioFiles.length === 1 ? "Recording" : "Recordings"}
+          </h2>
           <span className="text-xs text-slate-400">Click any recording to inspect per-second heatmap</span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className={`grid grid-cols-1 ${audioFiles.length > 1 ? "md:grid-cols-3" : "md:grid-cols-1 max-w-xl"} gap-6`}>
           {audioAnalytics.map((item, idx) => {
             if (!item) return null;
             return (
@@ -297,10 +300,10 @@ export default async function AdminOverviewPage() {
                       </td>
                       <td className="py-3.5 px-4">
                         <span className="font-semibold text-white">{v.recordingsEngaged}</span>
-                        <span className="text-slate-500"> / 3</span>
+                        <span className="text-slate-500"> / {audioFiles.length}</span>
                       </td>
                       <td className="py-3.5 px-4 text-emerald-400 font-semibold">
-                        {v.recordingsFullyCovered} / 3
+                        {v.recordingsFullyCovered} / {audioFiles.length}
                       </td>
                       <td className="py-3.5 px-4">
                         <span className="text-amber-400 font-medium">{v.totalRewinds} rew</span>

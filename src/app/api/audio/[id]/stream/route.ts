@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { verifyStreamToken } from "@/lib/session";
 import { cookies } from "next/headers";
 import { isR2Configured, fetchAudioFromR2 } from "@/lib/r2";
+import { getAudioMimeType } from "@/lib/audio-mime";
 
 export async function GET(
   req: NextRequest,
@@ -81,8 +82,7 @@ export async function GET(
   const stat = fs.statSync(filePath);
   const fileSize = stat.size;
 
-  const ext = path.extname(audio.storageKey).toLowerCase();
-  const mimeType = ext === ".mp3" ? "audio/mpeg" : ext === ".ogg" ? "audio/ogg" : "audio/wav";
+  const mimeType = getAudioMimeType(audio.storageKey);
 
   if (rangeHeader) {
     const parts = rangeHeader.replace(/bytes=/, "").split("-");

@@ -1,5 +1,6 @@
-import { S3Client, GetObjectCommand, HeadObjectCommand } from "@aws-sdk/client-s3";
+import { S3Client, GetObjectCommand } from "@aws-sdk/client-s3";
 import { Readable } from "stream";
+import { getAudioMimeType } from "./audio-mime";
 
 const accountId = process.env.R2_ACCOUNT_ID;
 const accessKeyId = process.env.R2_ACCESS_KEY_ID;
@@ -37,9 +38,7 @@ export async function fetchAudioFromR2(
     const s3 = getR2Client();
 
     // Determine content type by extension
-    const ext = storageKey.toLowerCase().split(".").pop();
-    const defaultContentType =
-      ext === "mp3" ? "audio/mpeg" : ext === "ogg" ? "audio/ogg" : "audio/wav";
+    const defaultContentType = getAudioMimeType(storageKey);
 
     const command = new GetObjectCommand({
       Bucket: bucketName,

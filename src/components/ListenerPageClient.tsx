@@ -569,12 +569,14 @@ export function ListenerPageClient({
               </div>
               <div className="flex items-center gap-3 text-sm text-[#444746]">
                 <Cloud className="w-4 h-4 shrink-0" />
-                <span>Storage (3 files)</span>
+                <span>
+                  Storage ({recordings.length} {recordings.length === 1 ? "file" : "files"})
+                </span>
               </div>
               <div className="w-full h-1 bg-[#E1E3E1] rounded-full overflow-hidden">
-                <div className="h-full bg-[#1A73E8] w-[12%] rounded-full" />
+                <div className="h-full bg-[#1A73E8] w-[15%] rounded-full" />
               </div>
-              <p className="text-xs text-[#444746]">11.4 MB of 15 GB used</p>
+              <p className="text-xs text-[#444746]">37.0 MB of 15 GB used</p>
             </div>
           </div>
         </aside>
@@ -657,7 +659,9 @@ export function ListenerPageClient({
               <span>People: Owner</span>
             </span>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border border-[#747775]/40 text-xs font-medium text-[#444746] shrink-0">
-              <span>3 files • View only</span>
+              <span>
+                {recordings.length} {recordings.length === 1 ? "file" : "files"} • View only
+              </span>
             </span>
           </div>
 
